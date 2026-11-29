@@ -3,6 +3,9 @@
 long long soma_ate(long long n);
 long long conta2(long long n, long long m);
 long long conta3(long long a, long long b, long long c);
+long long soma_passo(long long n, long long p);
+long long zero_iter(void);
+
 
 static int passou = 0;
 static int falhou = 0;
@@ -25,6 +28,9 @@ int main(void)
     confere("conta2(3, 4)", conta2(3, 4), 12);
     confere("conta2(5, 0)", conta2(5, 0), 0);
     confere("conta3(2, 3, 4)", conta3(2, 3, 4), 24);
+    confere("soma_passo(10, 2)", soma_passo(10, 2), 25); 
+    confere("soma_passo(10, 3)", soma_passo(10, 3), 22); 
+    confere("zero_iter()", zero_iter(), 0);
 
     printf("\n%d passaram, %d falharam\n", passou, falhou);
     return falhou ? 1 : 0;

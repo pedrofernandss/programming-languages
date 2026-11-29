@@ -2,7 +2,6 @@ set -eu
 
 cd "$(dirname "$0")/../.."
 
-# O formato do objeto depende do sistema (mesma ideia do Makefile do assembler)
 case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) FMT=win64; EXE=.exe; LDFLAGS="" ;;
     *)                    FMT=elf64; EXE="";   LDFLAGS="-no-pie -z noexecstack" ;;
