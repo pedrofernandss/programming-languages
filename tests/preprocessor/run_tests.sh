@@ -8,7 +8,7 @@ case "$(uname -s)" in
 esac
 
 mkdir -p build
-nasm -f "$FMT" -Ipreprocessor/ tests/preprocessor/casos.asm -o build/pre_casos.o
+nasm -f "$FMT" -Ipreprocessor/ tests/preprocessor/cases.asm -o build/pre_casos.o
 gcc -Wall -Wextra -std=c11 -c tests/preprocessor/driver.c -o build/pre_driver.o
 gcc $LDFLAGS -o "build/pre_tests$EXE" build/pre_driver.o build/pre_casos.o
 
