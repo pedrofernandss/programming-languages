@@ -1,56 +1,68 @@
+default rel                     ; endereços relativos ao RIP (diretiva DEFAULT)
 
-section .rodata
+; Montagem condicional: o formato do objeto (-f) define a plataforma
+%ifidn __OUTPUT_FORMAT__, win64
+    %define ARG1    rcx         ; Windows: 1º, 2º e 3º parâmetros
+    %define ARG1d   ecx
+    %define ARG2    rdx
+    %define ARG2d   edx
+    %define ARG3    r8
+    %define SHADOW  32          ; área de 32 bytes reservada para o chamado
+%else
+    %define ARG1    rdi         ; Linux: 1º, 2º e 3º parâmetros
+    %define ARG1d   edi
+    %define ARG2    rsi
+    %define ARG2d   esi
+    %define ARG3    rdx
+    %define SHADOW  0
+%endif
+
+; Variáveis locais (classe automatic) no frame, acessadas via RBP
+%define ARGC    dword [rbp - 8]
+%define ARGV    qword [rbp - 16]
+%define I       dword [rbp - 24]
+%define LOCAIS  32              ; 24 bytes usados, arredondado para 16
+
+segment .data
     formato_quantidade db "Quantidade de argumentos: %d", 10, 0
-    formato_argumento db "argv[%d] = %s", 10, 0
+    formato_argumento  db "argv[%d] = %s", 10, 0
 
-section .text
-
-global processar_argumentos
-extern printf
+segment .text
+global processar_argumentos     ; exporta para o C (gcc em Linux: sem underscore)
+extern printf                   ; importa da biblioteca C
 
 processar_argumentos:
-    ; Preserva os registradores
-    push r12
-    push r13
-    push r14
+    enter LOCAIS + SHADOW, 0    ; cria o frame (nível 0 para rotinas C)
 
-    ; Armazena argc e argv
-    mov r12d, edi
-    mov r13, rsi
+    ; Salva os parâmetros na memória do frame
+    mov ARGC, ARG1d
+    mov ARGV, ARG2
 
-    ; Exibe a quantidade de argumentos
-    lea rdi, [rel formato_quantidade]
-    mov esi, r12d
-    xor eax, eax
-    call printf wrt ..plt
+    ; printf("Quantidade de argumentos: %d\n", argc)
+    lea ARG1, [formato_quantidade]
+    mov ARG2d, ARGC
+    mov eax, 0                  ; printf é variádica: 0 registradores vetoriais
+    call printf
 
-    ; Inicializa o índice
-    xor r14d, r14d
+    mov I, 0                    ; i = 0
 
 .loop:
-    ; Verifica se i >= argc
-    cmp r14d, r12d
+    mov eax, I
+    cmp eax, ARGC               ; i >= argc ?
     jge .fim
 
-    ; Exibe argv[i]
-    lea rdi, [rel formato_argumento]
-    mov esi, r14d
-    mov rdx, [r13 + r14 * 8]
-    xor eax, eax
-    call printf wrt ..plt
+    ; printf("argv[%d] = %s\n", i, argv[i])
+    lea ARG1, [formato_argumento]
+    mov ARG2d, eax              ; i
+    mov ARG3, ARGV
+    mov ARG3, [ARG3 + rax*8]    ; argv[i]: cada ponteiro ocupa 8 bytes
+    mov eax, 0
+    call printf
 
-    ; Incrementa o índice
-    inc r14d
+    inc I                       ; i++
     jmp .loop
 
 .fim:
-    ; Restaura os registradores
-    pop r14
-    pop r13
-    pop r12
-
-    ; Retorna 0
-    xor eax, eax
+    mov eax, 0                  ; retorna 0 para o programa C
+    leave                       ; desaloca o frame
     ret
-
-section .note.GNU-stack noalloc noexec nowrite progbits
