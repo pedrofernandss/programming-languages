@@ -1,10 +1,31 @@
 #include <stdio.h>
 
 long long soma_ate(long long n);
+long long conta2(long long n, long long m);
+long long conta3(long long a, long long b, long long c);
+
+static int passou = 0;
+static int falhou = 0;
+
+static void confere(const char *nome, long long obtido, long long esperado)
+{
+    if (obtido == esperado) {
+        printf("PASS  %s = %lld\n", nome, obtido);
+        passou++;
+    } else {
+        printf("FAIL  %s: obtido %lld, esperado %lld\n", nome, obtido, esperado);
+        falhou++;
+    }
+}
 
 int main(void)
 {
-    long long r = soma_ate(10);
-    printf("soma_ate(10) = %lld (esperado 55)\n", r);
-    return r == 55 ? 0 : 1;
+    confere("soma_ate(10)", soma_ate(10), 55);
+    confere("soma_ate(0)", soma_ate(0), 0);
+    confere("conta2(3, 4)", conta2(3, 4), 12);
+    confere("conta2(5, 0)", conta2(5, 0), 0);
+    confere("conta3(2, 3, 4)", conta3(2, 3, 4), 24);
+
+    printf("\n%d passaram, %d falharam\n", passou, falhou);
+    return falhou ? 1 : 0;
 }
