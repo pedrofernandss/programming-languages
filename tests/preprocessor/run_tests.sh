@@ -1,0 +1,15 @@
+set -eu
+
+cd "$(dirname "$0")/../.."
+
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) FMT=win64; EXE=.exe; LDFLAGS="" ;;
+    *)                    FMT=elf64; EXE="";   LDFLAGS="-no-pie -z noexecstack" ;;
+esac
+
+mkdir -p build
+nasm -f "$FMT" -Ipreprocessor/ tests/preprocessor/cases.asm -o build/pre_cases.o
+gcc -Wall -Wextra -std=c11 -c tests/preprocessor/driver.c -o build/pre_driver.o
+gcc $LDFLAGS -o "build/pre_tests$EXE" build/pre_driver.o build/pre_cases.o
+
+./build/pre_tests"$EXE"
