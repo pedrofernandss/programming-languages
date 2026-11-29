@@ -2,6 +2,15 @@
 
 Trabalho da disciplina de Software Básico (CIC0104) da Universidade de Brasília (UnB), semestre 2026/2.
 
+## Integrantes
+
+| Nome | Matrícula |
+| --- | --- |
+| Ana Sarah Nagata | 242023176 |
+| Davi Salomão Soares Corrêa | 242036844 |
+| Kamily Silva Andrade Crispim | 242009945 |
+| Pedro Fernandes de Oliveira | 231006177 |
+
 ## Objetivos
 
 - **Pré-processador (Tarefa 1):** construir macros para simular o comando `for` em C.
