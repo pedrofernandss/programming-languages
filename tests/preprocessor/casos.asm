@@ -1,0 +1,22 @@
+; Casos de teste das macros for/endfor. Cada rotina é chamada pelo driver.c.
+default rel
+%include "for.inc"
+
+; Em x86-64 o 1º parâmetro chega em registradores diferentes por sistema
+; (mesma técnica de assembler/args.asm)
+%ifidn __OUTPUT_FORMAT__, win64
+    %define ARG1    rcx
+%else
+    %define ARG1    rdi
+%endif
+
+segment .text
+global soma_ate
+
+; long long soma_ate(long long n)  ->  1 + 2 + ... + n
+soma_ate:
+    mov rax, 0              ; o retorno para o C sai em RAX
+    for r9, 1, ARG1         ; r9 pode ser alterado sem salvar (convenção de chamada)
+        add rax, r9
+    endfor
+    ret
