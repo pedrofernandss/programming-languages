@@ -1,16 +1,17 @@
-; for.inc — simula: for (i = ini; i <= fim; i += passo)
+; for.inc — simula: for (i = ini; i <cond> limite; i += passo)
+; uso: for contador, inicio, cond, limite [, passo]   (passo padrão = 1)
+; cond: l (<), le (<=), g (>), ge (>=), ne (!=)  — comparação COM sinal
 %ifndef FOR_INC
 %define FOR_INC
 
-; uso: for contador, inicio, fim [, passo]   (passo padrão = 1)
-%macro for 3-4 1
+%macro for 4-5 1
     %push for
     %define %$contador %1
-    %define %$passo %4
+    %define %$passo %5
     mov %1, %2
 %$for_inicio:
-    cmp %1, %3
-    jg %$for_fim
+    cmp %1, %4
+    j%-3 %$for_fim        
 %endmacro
 
 %macro endfor 0
