@@ -2,7 +2,7 @@
 default rel
 %include "for.inc"
 
-; Em x86-64 o 1º parâmetro chega em registradores diferentes por sistema
+; Em x86-64 os parâmetros chegam em registradores diferentes por sistema
 ; (mesma técnica de assembler/args.asm)
 %ifidn __OUTPUT_FORMAT__, win64
     %define ARG1    rcx
@@ -15,24 +15,13 @@ default rel
 %endif
 
 segment .text
-global soma_ate, conta2, conta3, soma_passo, zero_iter
+global soma_ate, conta3, soma_passo, soma_regressiva, soma_menor, conta_ne
 
-
-; long long soma_ate(long long n)  ->  1 + 2 + ... + n
+; long long soma_ate(long long n)  ->  1 + 2 + ... + n   (laço simples, cond le)
 soma_ate:
     mov rax, 0              ; o retorno para o C sai em RAX
-    for r9, 1, le, ARG1         ; r9 pode ser alterado sem salvar (convenção de chamada)
+    for r9, 1, le, ARG1     ; r9 pode ser alterado sem salvar (convenção de chamada)
         add rax, r9
-    endfor
-    ret
-
-; long long conta2(long long n, long long m)  ->  n * m   (2 níveis)
-conta2:
-    mov rax, 0
-    for r9, 1, le, ARG1
-        for r10, 1, le, ARG2
-            inc rax
-        endfor
     endfor
     ret
 
@@ -51,15 +40,32 @@ conta3:
 ; long long soma_passo(long long n, long long p)  ->  1 + (1+p) + (1+2p) ... <= n
 soma_passo:
     mov rax, 0
-    for r9, 1, le, ARG1, ARG2   ; 4º parâmetro = passo
+    for r9, 1, le, ARG1, ARG2   ; 5º parâmetro = passo
         add rax, r9
     endfor
     ret
 
-; long long zero_iter(void)  ->  0   (início > fim: o corpo nunca executa)
-zero_iter:
+; long long soma_regressiva(long long n)  ->  n + (n-1) + ... + 1   (cond g, passo negativo)
+soma_regressiva:
     mov rax, 0
-    for r9, 5, le, 1
+    for r9, ARG1, g, 0, -1
+        add rax, r9
+    endfor
+    ret
+
+; long long soma_menor(long long n)  ->  0 + 1 + ... + (n-1)   (cond l: limite exclusivo, salto jge)
+soma_menor:
+    mov rax, 0
+    for r9, 0, l, ARG1
+        add rax, r9
+    endfor
+    ret
+
+; long long conta_ne(long long n)  ->  n   (cond ne: roda até o contador ser igual ao limite, salto je)
+; Só chame com n >= 0: com n negativo o contador nunca chega ao limite e o laço não termina.
+conta_ne:
+    mov rax, 0
+    for r9, 0, ne, ARG1
         inc rax
     endfor
     ret
