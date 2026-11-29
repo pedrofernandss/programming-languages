@@ -24,6 +24,18 @@ Trabalho da disciplina de Software Básico (CIC0104) da Universidade de Brasíli
 - Compilador GCC.
 - Sistema de compilação GNU Make.
 
+## Como compilar e executar
+
+```
+make                       # gera build/args (build/args.exe no Windows)
+./build/args ola "mundo 2" # executa com argumentos
+make test                  # testes de integração
+make examples              # exemplos de execução
+make clean
+```
+
+Detalhes das convenções de chamada, compilação no Windows (MSYS2) e exemplos em [docs/assembler.md](docs/assembler.md).
+
 ## Organização do projeto
 
 | Diretório | Finalidade |
