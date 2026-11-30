@@ -9,6 +9,7 @@ ifeq ($(OS),Windows_NT)
     EXE     := .exe
     OBJ     := .obj
     LDFLAGS :=
+    WINDRES := windres
 else
     NASMFMT := elf64
     EXE     :=
@@ -23,6 +24,12 @@ TST_DIR := tests
 # Tarefa 6 (montador): build/args
 ARGS_BIN  := $(BUILD)/args$(EXE)
 ARGS_OBJS := $(BUILD)/args_main$(OBJ) $(BUILD)/args_asm$(OBJ)
+
+# No Windows, o manifesto (activeCodePage = UTF-8) entra no executável como
+# recurso, para que argv chegue em UTF-8 em vez da página de código ANSI.
+ifeq ($(OS),Windows_NT)
+    ARGS_OBJS += $(BUILD)/args_res$(OBJ)
+endif
 
 # Tarefa 1 (pré-processador): build/for_example executa preprocessor/example.asm
 FOR_BIN  := $(BUILD)/for_example$(EXE)
@@ -64,6 +71,10 @@ $(BUILD)/pre_driver$(OBJ): $(TST_DIR)/preprocessor/driver.c | $(BUILD)
 # Objetos em NASM (os que incluem for.inc dependem dele)
 $(BUILD)/args_asm$(OBJ): $(ASM_DIR)/args.asm | $(BUILD)
 	$(NASM) -f $(NASMFMT) $< -o $@
+
+# Recurso do Windows: o .rc referencia o manifesto, então ambos são dependências
+$(BUILD)/args_res$(OBJ): $(ASM_DIR)/args.rc $(ASM_DIR)/args.manifest | $(BUILD)
+	$(WINDRES) -I$(ASM_DIR) -O coff -i $< -o $@
 
 $(BUILD)/for_example_asm$(OBJ): $(PRE_DIR)/example.asm $(PRE_DIR)/for.inc | $(BUILD)
 	$(NASM) -f $(NASMFMT) -I$(PRE_DIR)/ $< -o $@

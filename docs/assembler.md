@@ -69,6 +69,12 @@ pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-nasm make
 ```
 O Makefile detecta `OS=Windows_NT` e passa a usar `-f win64` e as extensões `.obj` e `.exe`.
 
+**Argumentos em UTF-8 no Windows**: por padrão, o runtime C do Windows converte a linha de comando para a página de código ANSI do sistema (em geral Windows-1252), e `ação` chegaria como `61 E7 E3 6F` em vez de `61 C3 A7 C3 A3 6F`. Para evitar isso sem mudar o código C ou NASM, [assembler/args.manifest](../assembler/args.manifest) define `activeCodePage` como `UTF-8`, e [assembler/args.rc](../assembler/args.rc) o incorpora ao executável. No Windows, o Makefile compila o `.rc` com `windres` (que vem com o gcc do MinGW-w64) e liga o objeto resultante a `build/args.exe`; uma alteração no manifesto recompila o recurso e refaz a ligação. No Linux nada muda. O `activeCodePage` exige **Windows 10 versão 1903 ou superior**; em versões anteriores o manifesto é ignorado e os argumentos voltam a usar a página de código ANSI.
+
+```
+./build/args.exe "ação" | od -An -tx1   # deve conter 61 c3 a7 c3 a3 6f
+```
+
 ```
 make assembler        # gera build/args (build/args.exe no Windows)
 make test-assembler   # testes de integração
