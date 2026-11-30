@@ -99,7 +99,7 @@ examples: $(ARGS_BIN) $(FOR_BIN)
 
 # Saída do pré-processador para example.asm, sem os marcadores %line
 expand:
-	$(NASM) -E -I$(PRE_DIR)/ $(PRE_DIR)/example.asm | sed '/^%line/d'
+	bash -o pipefail -c '$(NASM) -E -I$(PRE_DIR)/ $(PRE_DIR)/example.asm | sed "/^%line/d"'
 
 clean:
 	rm -rf $(BUILD)
