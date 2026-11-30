@@ -6,6 +6,11 @@ long long soma_passo(long long n, long long p);
 long long soma_regressiva(long long n);
 long long soma_menor(long long n);
 long long conta_ne(long long n);
+long long conta_ge(long long n);
+
+/* Exemplos de preprocessor/example.asm */
+long long exemplo_simples(void);
+long long exemplo_aninhado(void);
 
 static int passou = 0;
 static int falhou = 0;
@@ -30,6 +35,10 @@ int main(void)
     confere("soma_regressiva(10)", soma_regressiva(10), 55);   /* 10+9+...+1 */
     confere("soma_menor(5)", soma_menor(5), 10);               /* 0+1+2+3+4 (o 5 fica de fora) */
     confere("conta_ne(5)", conta_ne(5), 5);                    /* 5 voltas */
+    confere("conta_ge(5)", conta_ge(5), 6);                    /* 5, 4, 3, 2, 1, 0 */
+    confere("conta_ge(0)", conta_ge(0), 1);                    /* o limite entra no laço */
+    confere("exemplo_simples()", exemplo_simples(), 15);       /* 1+2+3+4+5 */
+    confere("exemplo_aninhado()", exemplo_aninhado(), 6);      /* 3 * 2 */
 
     printf("\n%d passaram, %d falharam\n", passou, falhou);
     return falhou ? 1 : 0;

@@ -1,6 +1,7 @@
-; for.inc — simula: for (i = ini; i <cond> limite; i += passo)
+; for.inc: simula for (i = ini; i <cond> limite; i += passo)
 ; uso: for contador, inicio, cond, limite [, passo]   (passo padrão = 1)
-; cond: l (<), le (<=), g (>), ge (>=), ne (!=)  — comparação COM sinal
+; cond: l (<), le (<=), g (>), ge (>=) comparam COM sinal;
+;       ne (!=) testa só a igualdade e independe de sinal
 %ifndef FOR_INC
 %define FOR_INC
 

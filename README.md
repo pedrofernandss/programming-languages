@@ -26,15 +26,33 @@ Trabalho da disciplina de Software Básico (CIC0104) da Universidade de Brasíli
 
 ## Como compilar e executar
 
+O Makefile compila as duas tarefas, cada uma com seu próprio executável. No Windows (MSYS2 com MinGW-w64), os executáveis recebem a extensão `.exe`.
+
+| Alvo | O que faz |
+|---|---|
+| `make` | compila as duas tarefas |
+| `make assembler` | gera `build/args` (Tarefa 6) |
+| `make preprocessor` | gera `build/for_example`, que executa os exemplos de `preprocessor/example.asm` (Tarefa 1) |
+| `make test` | executa os testes das duas tarefas; para na primeira suíte que falhar |
+| `make test-assembler` | testes de integração do montador |
+| `make test-preprocessor` | testes das macros `for`/`endfor`, incluindo os dois exemplos |
+| `make examples` | exemplos de execução das duas tarefas |
+| `make expand` | mostra a expansão de `preprocessor/example.asm` pelo pré-processador |
+| `make clean` | remove o diretório `build/` |
+
 ```
-make                       # gera build/args (build/args.exe no Windows)
-./build/args ola "mundo 2" # executa com argumentos
-make test                  # testes de integração
-make examples              # exemplos de execução
-make clean
+make
+./build/args ola "mundo 2"   # Tarefa 6 com argumentos
+./build/for_example          # Tarefa 1: resultados dos exemplos
+make test
 ```
 
-Detalhes das convenções de chamada, compilação no Windows (MSYS2) e exemplos em [docs/assembler.md](docs/assembler.md).
+O `make test` roda primeiro os testes do montador e interrompe a execução se algum falhar. Para executar as duas suítes mesmo quando uma delas falhar, use `make -k test`; o código de saída continua indicando a falha.
+
+Documentação técnica:
+
+- [docs/processor.md](docs/processor.md): macros `for`/`endfor`, expansão, limitações e testes.
+- [docs/assembler.md](docs/assembler.md): convenções de chamada, compilação no Windows (MSYS2) e exemplos.
 
 ## Organização do projeto
 
@@ -44,4 +62,4 @@ Detalhes das convenções de chamada, compilação no Windows (MSYS2) e exemplos
 | `assembler/` | Tarefa de montador NASM. |
 | `common/` | Recursos compartilhados. |
 | `docs/` | Documentação técnica. |
-| `tests/` | Testes dos programas. |
+| `tests/` | Testes dos programas (compilados pelo Makefile). |

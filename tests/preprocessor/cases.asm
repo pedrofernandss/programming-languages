@@ -15,7 +15,7 @@ default rel
 %endif
 
 segment .text
-global soma_ate, conta3, soma_passo, soma_regressiva, soma_menor, conta_ne
+global soma_ate, conta3, soma_passo, soma_regressiva, soma_menor, conta_ne, conta_ge
 
 ; long long soma_ate(long long n)  ->  1 + 2 + ... + n   (laço simples, cond le)
 soma_ate:
@@ -66,6 +66,15 @@ soma_menor:
 conta_ne:
     mov rax, 0
     for r9, 0, ne, ARG1
+        inc rax
+    endfor
+    ret
+
+; long long conta_ge(long long n)  ->  n + 1   (cond ge: de n até 0 inclusive, passo negativo, salto jl)
+; Com g o resultado seria n, pois o 0 ficaria de fora.
+conta_ge:
+    mov rax, 0
+    for r9, ARG1, ge, 0, -1
         inc rax
     endfor
     ret

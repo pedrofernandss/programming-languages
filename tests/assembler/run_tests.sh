@@ -1,9 +1,11 @@
+#!/usr/bin/env bash
+# Testes de integração do montador. Use 'make test-assembler'.
 set -u
 
 BIN="${1:-build/args}"
 
 if [[ ! -x "$BIN" && ! -x "$BIN.exe" ]]; then
-    echo "Binário não encontrado: $BIN (rode 'make' antes)" >&2
+    echo "Binário não encontrado: $BIN (rode 'make test-assembler')" >&2
     exit 2
 fi
 
@@ -18,9 +20,12 @@ run_case() {
     local nome="$1" esperado="$2"
     shift 2
 
-    local obtido status
-    obtido="$("$BIN" "$@" | normalizar)"
-    status=${PIPESTATUS[0]}
+    # O código de saída é lido antes da normalização: depois de uma
+    # substituição de comando com pipe, PIPESTATUS não guarda o status do binário.
+    local bruto obtido status
+    bruto="$("$BIN" "$@")"
+    status=$?
+    obtido="$(printf '%s\n' "$bruto" | normalizar)"
 
     if [[ "$obtido" == "$esperado" && $status -eq 0 ]]; then
         echo "PASS  $nome"
